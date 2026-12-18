@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fitness tracker</title>
-<meta name="claude:search" content="A daily fitness tracker for a push, pull, legs training split with a matching meal plan. Tap off each set, log weights, tick meals, count water glasses, and follow progress charts for body weight, waist, strength and weekly consistency, with backup export and import. Bold orange header band with a big progress figure, checklists below, and a reference guide tab with nutrition rules and food choices. Works like a gym log or habit tracker.">
+<title>Rasel Recomp</title>
+<meta name="claude:search" content="Rasel Recomp is a personal daily fitness tracker for a push, pull, legs training split with a matching meal plan. Tap off each set, log weights, tick meals, count water glasses, and follow progress charts for body weight, waist, strength and weekly consistency, with backup export and import. Bold orange header band with a big progress figure, checklists below, and a reference guide tab with nutrition rules and food choices. Works like a gym log or habit tracker.">
+<meta name="theme-color" content="#ff4f1f"><link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'><rect width='64' height='64' rx='16' fill='%23160500'/><g fill='%23ff4f1f'><rect x='8' y='29' width='48' height='6' rx='3'/><rect x='13' y='18' width='7' height='28' rx='2.5'/><rect x='44' y='18' width='7' height='28' rx='2.5'/><rect x='21' y='22' width='5' height='20' rx='2'/><rect x='38' y='22' width='5' height='20' rx='2'/></g></svg>"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-title" content="Recomp"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -21,10 +22,19 @@ header{background:var(--hot);color:var(--hotInk);padding:14px 0 22px}
 .tabs{display:flex;gap:4px;background:#0002;border-radius:999px;padding:4px}
 .tabs button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:600;min-height:40px}
 .tabs button[aria-current=true]{background:var(--hotInk);color:#fff}
-.status{font-size:13px;opacity:.8}
-.dnav{display:flex;align-items:center;gap:6px;margin-top:16px;flex-wrap:wrap}
+.status{font-size:13px;opacity:.8;margin:14px 0 0}
+.brand{display:flex;align-items:center;gap:10px}.brand svg{width:42px;height:42px;flex:none}
+.brand b{display:block;font:800 26px/1 "Barlow Condensed",sans-serif}.brand small{display:block;font:600 13px/1.3 Barlow,sans-serif;opacity:.8}
+.hero{display:flex;gap:18px;align-items:center;margin-top:20px}
+.av{width:104px;height:104px;border-radius:50%;padding:6px;flex:none;background:conic-gradient(var(--hotInk) calc(var(--p)*1%),#0000002e 0)}
+.av div{position:relative;width:100%;height:100%;border-radius:50%;background:#160500;color:var(--hot);display:grid;place-items:center;font:800 44px "Barlow Condensed",sans-serif;overflow:hidden;border:3px solid var(--hot)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.warm b{white-space:nowrap}.dnav h1{min-width:0}.hi{margin:0;font-weight:600;opacity:.85}.hero .dnav{margin-top:2px}
+@media(max-width:520px){.av{width:80px;height:80px;padding:5px}.av div{font-size:34px}.hero{gap:12px}}
+footer{background:#160500;color:#ffd9cc;padding:28px 0}footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}footer .brand b{color:#ff4f1f}footer p{margin:0;font-size:14px;opacity:.8}
+.dnav{display:flex;align-items:center;gap:6px;margin-top:16px;flex-wrap:wrap}.dnav h1{line-height:1.1}
 .dnav button.ar{width:44px;height:44px;border-radius:50%;border:2px solid var(--hotInk);background:none;font-size:22px;line-height:1}
-.dnav h1{font-size:clamp(34px,6vw,52px);font-weight:800;padding:0 6px}
+.dnav h1{font-size:clamp(28px,5.5vw,48px);font-weight:800;padding:0 6px}
 .today{border:0;background:var(--hotInk);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .chips button{border:2px solid var(--hotInk);background:none;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:600}
@@ -33,11 +43,12 @@ header{background:var(--hot);color:var(--hotInk);padding:14px 0 22px}
 .score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;align-items:end;margin-top:18px}
 .score .big{font-size:clamp(64px,14vw,120px);font-weight:800;letter-spacing:-.02em}
 .bar{height:14px;background:#0003;border-radius:8px;overflow:hidden;margin-bottom:8px}.bar i{display:block;height:100%;background:var(--hotInk);transition:width .3s}
-.tg{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}.tg span b{font-family:"Barlow Condensed";font-size:24px;margin-right:3px}
+.tg{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}.tg span b{font-family:"Barlow Condensed",sans-serif;font-size:24px;margin-right:3px}
 </style>
 <header><div class="wrap">
- <div class="top"><nav class="tabs" id="tabs"><button data-tab="today">Today</button><button data-tab="history">Progress</button><button data-tab="guide">Guide</button></nav><span class="status" id="status">Loading your log…</span></div>
+ <div class="top"><div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#160500"/><g fill="#ff4f1f"><rect x="8" y="29" width="48" height="6" rx="3"/><rect x="13" y="18" width="7" height="28" rx="2.5"/><rect x="44" y="18" width="7" height="28" rx="2.5"/><rect x="21" y="22" width="5" height="20" rx="2"/><rect x="38" y="22" width="5" height="20" rx="2"/></g></svg><div><b>RASEL RECOMP</b><small>Lean muscle · low body fat</small></div></div><nav class="tabs" id="tabs"><button data-tab="today">Today</button><button data-tab="history">Progress</button><button data-tab="guide">Guide</button></nav></div>
  <div id="hdr"></div>
+ <p class="status" id="status">Loading your log…</p>
 </div></header>
 
 <style>
@@ -46,7 +57,7 @@ main{padding:22px 0 60px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 h2{font-size:34px;font-weight:800;margin:0 0 4px}
 h3{font-size:22px;font-weight:800;margin:22px 0 8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-h3 small{font:500 14px Barlow;color:var(--mute)}
+h3 small{font:500 14px Barlow,sans-serif;color:var(--mute)}
 .warm{background:var(--panel);border-radius:12px;padding:10px 14px;margin:10px 0;display:flex;gap:10px;align-items:center}
 .note{color:var(--mute);font-size:14px;margin:0 0 8px}
 .ex{border-top:1px solid var(--line);padding:12px 0}
@@ -55,7 +66,7 @@ h3 small{font:500 14px Barlow;color:var(--mute)}
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
 .sets button{min-width:52px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:600;padding:0 10px}
 .sets button[aria-pressed=true]{background:var(--on);color:var(--onInk);border-color:var(--on)}
-.kg{width:84px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 8px;font:16px Barlow;color:var(--ink);margin-left:auto}
+.kg{width:84px;height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:0 8px;font:16px Barlow,sans-serif;color:var(--ink);margin-left:auto}
 .ex.done .exh b{text-decoration:line-through;text-decoration-color:var(--hot);text-decoration-thickness:2px}
 .panel{background:var(--panel);border-radius:16px;padding:6px 18px 18px}
 .meal{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
@@ -70,10 +81,11 @@ h3 small{font:500 14px Barlow;color:var(--mute)}
 .water button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:22px;font-weight:700}
 .habit{display:flex;gap:12px;align-items:center;padding:6px 0}
 .fld{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
-.fld input,textarea{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px Barlow;padding:0 10px}
+.fld input,textarea{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px Barlow,sans-serif;padding:0 10px}
 textarea{width:100%;height:80px;padding:8px 10px;resize:vertical}
 </style>
 <main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap"><div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#160500"/><g fill="#ff4f1f"><rect x="8" y="29" width="48" height="6" rx="3"/><rect x="13" y="18" width="7" height="28" rx="2.5"/><rect x="44" y="18" width="7" height="28" rx="2.5"/><rect x="21" y="22" width="5" height="20" rx="2"/><rect x="38" y="22" width="5" height="20" rx="2"/></g></svg><div><b>RASEL RECOMP</b><small>Push · Pull · Legs — one day at a time</small></div></div><p>Built on my coach’s training and nutrition plan.</p></div></footer>
 
 <style>
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:560px}
@@ -84,15 +96,15 @@ textarea{width:100%;height:80px;padding:8px 10px;resize:vertical}
 .cal button.sel{border-color:var(--on)}
 .wl{display:grid;gap:6px;max-width:560px}.wl div{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
 .wl div i{height:12px;background:var(--hot);border-radius:6px}
-.stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin:6px 0 18px}.stats div b{display:block;font:800 40px "Barlow Condensed"}.stats div{color:var(--mute);font-size:14px}.stats b{color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin:6px 0 18px}.stats div b{display:block;font:800 40px "Barlow Condensed",sans-serif}.stats div{color:var(--mute);font-size:14px}.stats b{color:var(--ink)}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .card{background:var(--panel);border-radius:16px;padding:4px 18px 16px}
 .card ul,.card ol{padding-left:20px;margin:6px 0}.card li{margin:3px 0}
-svg.ch{width:100%;height:220px;display:block}svg.ch text{font:13px Barlow;fill:var(--mute)}svg.ch .ln{fill:none;stroke:var(--hot);stroke-width:3}svg.ch .gd{stroke:var(--line)}svg.ch .ref{stroke:var(--mute);stroke-dasharray:4 4}svg.ch circle{fill:var(--hot)}
+svg.ch{width:100%;height:220px;display:block}svg.ch text{font:13px Barlow,sans-serif;fill:var(--mute)}svg.ch .ln{fill:none;stroke:var(--hot);stroke-width:3}svg.ch .gd{stroke:var(--line)}svg.ch .ref{stroke:var(--mute);stroke-dasharray:4 4}svg.ch circle{fill:var(--hot)}
 .wk{display:grid;gap:6px}.wk div{display:grid;grid-template-columns:5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:15px}.wk i{display:block;height:14px;border-radius:7px;background:var(--hot)}.wk s{display:block;background:var(--panel);border-radius:7px;text-decoration:none}
-select{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px Barlow;padding:0 8px;max-width:100%}
+select{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px Barlow,sans-serif;padding:0 8px;max-width:100%}
 .btn{min-height:44px;border-radius:999px;border:2px solid var(--on);background:none;padding:0 16px;font-weight:600;cursor:pointer}.btn.p{background:var(--on);color:var(--onInk)}
-.sx{display:grid;gap:4px}.sx div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}.sx b{font-weight:600;white-space:nowrap}.up{color:#14a058}.stats small{font:500 14px Barlow;color:var(--mute)}
+.sx{display:grid;gap:4px}.sx div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}.sx b{font-weight:600;white-space:nowrap}.up{color:#14a058}.stats small{font:500 14px Barlow,sans-serif;color:var(--mute)}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute);font-size:14px}
 </style>
 
@@ -169,10 +181,14 @@ function prog(d){
 const fmt=(d,o)=>pd(d).toLocaleDateString('en-GB',o||{weekday:'short',day:'numeric',month:'short'});
 
 /* ---------- render ---------- */
+let photo=false;{const im=new Image();im.onload=()=>{photo=true;header()};im.src='photo.jpg'}
+const greet=()=>{const h=new Date().getHours();return h<5?'Late night':h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const avatar=pc=>`<div class="av" style="--p:${pc}" role="img" aria-label="Rasel, today ${pc}% done"><div>${photo?'<img src="photo.jpg" alt="">':''}R</div></div>`;
 function header(){
- if(tab!=='today'){$('#hdr').innerHTML=`<div class="dnav"><h1>${tab==='history'?'Your progress':'Coach’s guide'}</h1></div>`;return}
+ const pcT=prog(TODAY);
+ if(tab!=='today'){$('#hdr').innerHTML=`<div class="hero">${avatar(pcT)}<div><p class="hi">${greet()}, Rasel</p><div class="dnav"><h1>${tab==='history'?'Your progress':'Coach’s guide'}</h1></div></div></div>`;return}
  const v=view(date),p=PLAN[v.type],t=TGT[p.gym?'gym':'rest'],pc=prog(date);
- $('#hdr').innerHTML=`<div class="dnav"><button class="ar" data-act="day" data-n="-1" aria-label="Previous day">‹</button><h1>${date===TODAY?'Today · ':''}${esc(fmt(date))}</h1><button class="ar" data-act="day" data-n="1" aria-label="Next day">›</button>${date!==TODAY?'<button class="today" data-act="today">Back to today</button>':''}</div>
+ $('#hdr').innerHTML=`<div class="hero">${avatar(pc)}<div><p class="hi">${greet()}, Rasel · ${esc(fmt(date,{day:'numeric',month:'short',year:'numeric'}))}</p><div class="dnav"><button class="ar" data-act="day" data-n="-1" aria-label="Previous day">‹</button><h1>${date===TODAY?'Today':esc(fmt(date,{weekday:'long'}))}</h1><button class="ar" data-act="day" data-n="1" aria-label="Next day">›</button>${date!==TODAY?'<button class="today" data-act="today">Back to today</button>':''}</div></div></div>
  <div class="chips" role="group" aria-label="Day type">${ORDER.map(k=>`<button data-act="type" data-k="${k}" aria-pressed="${k===v.type}">${PLAN[k].label}</button>`).join('')}${v._s?'<span class="sugg">Suggested from your last session</span>':''}</div>
  <div class="score"><div class="big">${pc}%</div><div><div class="bar"><i style="width:${pc}%"></i></div><div class="tg"><span><b>${t.kc}</b>cal</span><span><b>${t.p}g</b>protein</span><span><b>${t.c}g</b>carbs</span><span><b>${t.f}g</b>fat</span></div></div></div>`;
 }

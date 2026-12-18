@@ -1,2 +1,5 @@
-# fitness
-Great repository names are short and memorable. Need inspiration? How about stunning-sniffle?
+# Rasel Recomp
+
+Personal daily tracker for my coach's Push / Pull / Legs split and nutrition plan.
+
+Live: https://mdrasel0.github.io/fitness/
