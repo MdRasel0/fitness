@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fitness tracker</title>
-<meta name="claude:search" content="A daily fitness tracker for a push, pull, legs training split with a matching meal plan. Tap off each set, log weights, tick meals, count water glasses and see daily completion and history. Bold orange header band with a big progress figure, checklists below, and a reference guide tab with nutrition rules and food choices. Works like a gym log or habit tracker.">
+<meta name="claude:search" content="A daily fitness tracker for a push, pull, legs training split with a matching meal plan. Tap off each set, log weights, tick meals, count water glasses, and follow progress charts for body weight, waist, strength and weekly consistency, with backup export and import. Bold orange header band with a big progress figure, checklists below, and a reference guide tab with nutrition rules and food choices. Works like a gym log or habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ header{background:var(--hot);color:var(--hotInk);padding:14px 0 22px}
 .tg{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}.tg span b{font-family:"Barlow Condensed";font-size:24px;margin-right:3px}
 </style>
 <header><div class="wrap">
- <div class="top"><nav class="tabs" id="tabs"><button data-tab="today">Today</button><button data-tab="history">History</button><button data-tab="guide">Guide</button></nav><span class="status" id="status">Loading your log…</span></div>
+ <div class="top"><nav class="tabs" id="tabs"><button data-tab="today">Today</button><button data-tab="history">Progress</button><button data-tab="guide">Guide</button></nav><span class="status" id="status">Loading your log…</span></div>
  <div id="hdr"></div>
 </div></header>
 
@@ -88,6 +88,11 @@ textarea{width:100%;height:80px;padding:8px 10px;resize:vertical}
 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .card{background:var(--panel);border-radius:16px;padding:4px 18px 16px}
 .card ul,.card ol{padding-left:20px;margin:6px 0}.card li{margin:3px 0}
+svg.ch{width:100%;height:220px;display:block}svg.ch text{font:13px Barlow;fill:var(--mute)}svg.ch .ln{fill:none;stroke:var(--hot);stroke-width:3}svg.ch .gd{stroke:var(--line)}svg.ch .ref{stroke:var(--mute);stroke-dasharray:4 4}svg.ch circle{fill:var(--hot)}
+.wk{display:grid;gap:6px}.wk div{display:grid;grid-template-columns:5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:15px}.wk i{display:block;height:14px;border-radius:7px;background:var(--hot)}.wk s{display:block;background:var(--panel);border-radius:7px;text-decoration:none}
+select{height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:16px Barlow;padding:0 8px;max-width:100%}
+.btn{min-height:44px;border-radius:999px;border:2px solid var(--on);background:none;padding:0 16px;font-weight:600;cursor:pointer}.btn.p{background:var(--on);color:var(--onInk)}
+.sx{display:grid;gap:4px}.sx div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}.sx b{font-weight:600;white-space:nowrap}.up{color:#14a058}.stats small{font:500 14px Barlow;color:var(--mute)}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--mute);font-size:14px}
 </style>
 
@@ -136,7 +141,7 @@ const HABITS=[{k:'cardio',t:'Cardio · 35 min',gym:1},{k:'sugar',t:'No sugar, sw
 
 /* ---------- state ---------- */
 const TODAY=ymd(new Date());
-let date=TODAY,tab='today',docs={},pend={},timers={},chain=Promise.resolve(),db=null,uid=null,ready=false,mode='loading';
+let selEx='',date=TODAY,tab='today',docs={},pend={},timers={},chain=Promise.resolve(),db=null,uid=null,ready=false,mode='loading';
 try{docs=JSON.parse(localStorage.getItem('ppl-log')||'{}')||{}}catch(e){}
 const cache=()=>{try{localStorage.setItem('ppl-log',JSON.stringify(docs))}catch(e){}};
 function suggest(d){for(let i=1;i<=10;i++){const p=docs[addD(d,-i)];if(p&&p.type)return NEXT[p.type]||'push'}return 'push'}
@@ -165,7 +170,7 @@ const fmt=(d,o)=>pd(d).toLocaleDateString('en-GB',o||{weekday:'short',day:'numer
 
 /* ---------- render ---------- */
 function header(){
- if(tab!=='today'){$('#hdr').innerHTML=`<div class="dnav"><h1>${tab==='history'?'Your history':'Coach’s guide'}</h1></div>`;return}
+ if(tab!=='today'){$('#hdr').innerHTML=`<div class="dnav"><h1>${tab==='history'?'Your progress':'Coach’s guide'}</h1></div>`;return}
  const v=view(date),p=PLAN[v.type],t=TGT[p.gym?'gym':'rest'],pc=prog(date);
  $('#hdr').innerHTML=`<div class="dnav"><button class="ar" data-act="day" data-n="-1" aria-label="Previous day">‹</button><h1>${date===TODAY?'Today · ':''}${esc(fmt(date))}</h1><button class="ar" data-act="day" data-n="1" aria-label="Next day">›</button>${date!==TODAY?'<button class="today" data-act="today">Back to today</button>':''}</div>
  <div class="chips" role="group" aria-label="Day type">${ORDER.map(k=>`<button data-act="type" data-k="${k}" aria-pressed="${k===v.type}">${PLAN[k].label}</button>`).join('')}${v._s?'<span class="sugg">Suggested from your last session</span>':''}</div>
@@ -182,22 +187,65 @@ function today(){
  MEALS.map(x=>{const it=x.it.map((t,i)=>rest&&x.rest&&i in x.rest?x.rest[i]:t).filter(Boolean);return `<div class="meal${m[x.k]?' on':''}"><button class="tick" data-act="meal" data-k="${x.k}" aria-pressed="${!!m[x.k]}" aria-label="${x.t} eaten">${m[x.k]?'✓':''}</button><div><div class="mh"><b>${x.t}</b><span>${x.tm}</span></div><ul>${it.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`}).join('')+
  `<h3>Water<small>${(wt*.25).toFixed(2).replace(/\.?0+$/,'')} of 3 L${p.gym?' — more on gym days':''}</small></h3><div class="water"><button data-act="water" data-n="-1" aria-label="Remove a glass">−</button><div class="glasses">${Array.from({length:Math.max(12,wt)},(_,i)=>`<i class="${i<wt?'f':''}"></i>`).join('')}</div><button data-act="water" data-n="1" aria-label="Add a 250 ml glass">+</button></div>
  <h3>Habits</h3>${HABITS.filter(h=>!h.gym||p.gym).map(h=>`<div class="habit"><button class="tick" data-act="hab" data-k="${h.k}" aria-pressed="${!!hb[h.k]}" aria-label="${h.t}">${hb[h.k]?'✓':''}</button><span>${h.t}</span></div>`).join('')}
- <h3>Log</h3><div class="fld"><label for="bw">Body weight</label><input id="bw" inputmode="decimal" placeholder="kg" style="width:100px" data-act="bw" value="${esc(v.bw)}"></div>
+ <h3>Log</h3><div class="fld"><label for="bw">Body weight</label><input id="bw" inputmode="decimal" placeholder="kg" style="width:100px" data-act="bw" value="${esc(v.bw)}"><label for="ws">Waist</label><input id="ws" inputmode="decimal" placeholder="inch" style="width:100px" data-act="waist" value="${esc(v.waist)}"></div>
  <div class="fld"><textarea id="nt" placeholder="Notes — how it felt, PRs, what to change" data-act="note">${esc(v.note)}</textarea></div></div>`;
  return `<div class="cols"><section>${work}</section><section>${food}</section></div>`;
 }
+const real=()=>Object.fromEntries(Object.entries(docs).filter(([k,v])=>v&&v.date&&!v._s));
+const num=x=>{const m=String(x??'').match(/\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
+let CH={};
 function history(){
- const days=Object.values(docs).filter(d=>d&&d.date&&!d._s).sort((a,b)=>a.date<b.date?-1:1);
- const start=addD(TODAY,-34-((pd(TODAY).getDay()+6)%7>=0?0:0));
- const first=(()=>{let s=addD(TODAY,-34);while(pd(s).getDay()!==1)s=addD(s,-1);return s})();
- let cells=[];for(let d=first;d<=TODAY;d=addD(d,1))cells.push(d);
- const last7=cells.slice(-7).map(d=>docs[d]&&!docs[d]._s?prog(d):0);
- const gymWk=cells.slice(-7).filter(d=>docs[d]&&PLAN[docs[d].type]?.gym&&prog(d)>=50).length;
- let streak=0;for(let d=TODAY;docs[d]&&!docs[d]._s&&prog(d)>=50;d=addD(d,-1))streak++;
- const ws=days.filter(d=>d.bw&&!isNaN(parseFloat(d.bw))).slice(-12),wv=ws.map(d=>parseFloat(d.bw)),lo=Math.min(...wv)-1,hi=Math.max(...wv);
- return `<div class="stats"><div><b>${Math.round(last7.reduce((a,b)=>a+b,0)/7)}%</b>average, last 7 days</div><div><b>${gymWk}</b>gym sessions this week</div><div><b>${streak}</b>day streak at 50%+</div><div><b>${wv.length?wv[wv.length-1]+' kg':'—'}</b>latest body weight</div></div>
- <div class="g2"><div><h3>Last five weeks<small>Tap a day to open it</small></h3><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<div class="dow">${x}</div>`).join('')}${cells.map(d=>{const has=docs[d]&&!docs[d]._s,pc=has?prog(d):0;return `<button data-act="go" data-d="${d}" class="${d===TODAY?'sel':''}" aria-label="${esc(fmt(d))}${has?', '+PLAN[docs[d].type].label+' '+pc+'%':''}"><i style="height:${pc}%"></i><span>${pd(d).getDate()}</span><em>${has?PLAN[docs[d].type].label.slice(0,4):''}</em></button>`}).join('')}</div></div>
- <div><h3>Body weight<small>From the Today log</small></h3>${wv.length?`<div class="wl">${ws.map((d,i)=>`<div><span>${esc(fmt(d.date,{day:'numeric',month:'short'}))}</span><i style="width:${Math.max(4,(wv[i]-lo)/(hi-lo||1)*100)}%"></i><b>${esc(d.bw)} kg</b></div>`).join('')}</div>`:'<p class="note">Log your weight on the Today tab to see the trend here. Starting point in the plan: 69 kg.</p>'}</div></div>`;
+ const R0=real(),days=Object.values(R0).sort((a,b)=>a.date<b.date?-1:1),has=d=>!!R0[d];
+ let first=addD(TODAY,-34);while(pd(first).getDay()!==1)first=addD(first,-1);
+ const cells=[];for(let d=first;d<=TODAY;d=addD(d,1))cells.push(d);
+ const last7=cells.slice(-7).map(d=>has(d)?prog(d):0);
+ const gymWk=cells.slice(-7).filter(d=>has(d)&&PLAN[R0[d].type]?.gym&&prog(d)>=50).length;
+ let streak=0;for(let d=TODAY;has(d)&&prog(d)>=50;d=addD(d,-1))streak++;
+ const ser=f=>days.filter(d=>!isNaN(num(d[f]))).map(d=>({d:d.date,v:num(d[f])}));
+ const W=ser('bw'),S=ser('waist');
+ const dlt=(a,st,u)=>a.length?`${a[a.length-1].v} ${u} <small>(${(a[a.length-1].v-st>0?'+':'')}${(a[a.length-1].v-st).toFixed(1)} from ${st})</small>`:'—';
+ // weekly
+ let mon=TODAY;while(pd(mon).getDay()!==1)mon=addD(mon,-1);
+ const weeks=[];for(let w=7;w>=0;w--){const st=addD(mon,-7*w);let sum=0,n=0,g=0;for(let i=0;i<7;i++){const d=addD(st,i);if(d>TODAY)break;n++;if(has(d)){const p=prog(d);sum+=p;if(PLAN[R0[d].type]?.gym&&p>=50)g++}}weeks.push({st,avg:n?Math.round(sum/n):0,g})}
+ // strength
+ const lifts={};days.forEach(d=>Object.entries(d.kg||{}).forEach(([k,v])=>{const n=num(v);if(!isNaN(n))(lifts[k]=lifts[k]||[]).push({d:d.date,v:n})}));
+ const exName=k=>{const[t,b,e]=k.split('.');return PLAN[t]?.blocks[+b]?.ex[+e]?.n||k};
+ const keys=Object.keys(lifts).sort((a,b)=>lifts[b].length-lifts[a].length);
+ if(!lifts[selEx])selEx=keys[0]||'';
+ CH={chW:{p:W,u:'kg',ref:69},chS:{p:S,u:'in',ref:32},chE:{p:lifts[selEx]||[],u:'kg'}};
+ return `<div class="stats"><div><b>${Math.round(last7.reduce((a,b)=>a+b,0)/7)}%</b>average, last 7 days</div><div><b>${gymWk}</b>gym sessions this week</div><div><b>${streak}</b>day streak at 50%+</div><div><b>${dlt(W,69,'kg')}</b>body weight</div><div><b>${dlt(S,32,'in')}</b>waist</div></div>
+ <div class="g2">
+ <div><h3>Body weight<small>Dashed line: 69 kg start</small></h3><svg class="ch" id="chW" role="img" aria-label="Body weight over time"></svg></div>
+ <div><h3>Waist<small>Dashed line: 32 in start</small></h3><svg class="ch" id="chS" role="img" aria-label="Waist over time"></svg></div>
+ <div><h3>Strength<small>Weight logged per exercise</small></h3>${keys.length?`<select data-act="pickex" aria-label="Exercise">${keys.map(k=>`<option value="${esc(k)}"${k===selEx?' selected':''}>${esc(exName(k))} (${lifts[k].length})</option>`).join('')}</select><svg class="ch" id="chE" role="img" aria-label="Weight lifted over time"></svg>
+  <div class="sx">${keys.map(k=>{const a=lifts[k],f=a[0].v,l=a[a.length-1].v,c=l-f;return `<div><span>${esc(exName(k))}</span><b class="${c>0?'up':''}">${f} → ${l} kg${c?` (${c>0?'+':''}${+c.toFixed(1)})`:''}</b></div>`}).join('')}</div>`:'<p class="note">Type the kg you use next to each exercise on the Today tab, and your strength progress shows up here.</p>'}</div>
+ <div><h3>Weekly consistency<small>Average completion · gym sessions</small></h3><div class="wk">${weeks.map(w=>`<div><span>${esc(fmt(w.st,{day:'numeric',month:'short'}))}</span><s><i style="width:${w.avg}%"></i></s><span>${w.avg}% · ${w.g} gym</span></div>`).join('')}</div></div>
+ <div><h3>Last five weeks<small>Tap a day to open it</small></h3><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<div class="dow">${x}</div>`).join('')}${cells.map(d=>{const h=has(d),pc=h?prog(d):0;return `<button data-act="go" data-d="${d}" class="${d===TODAY?'sel':''}" aria-label="${esc(fmt(d))}${h?', '+PLAN[R0[d].type].label+' '+pc+'%':''}"><i style="height:${pc}%"></i><span>${pd(d).getDate()}</span><em>${h?PLAN[R0[d].type].label.slice(0,4):''}</em></button>`}).join('')}</div></div>
+ <div class="card"><h3>Backup<small>${days.length} days logged</small></h3><p class="note">${mode==='db'?'Your log syncs to your account. ':'Your log is saved in this browser only. '}Export a backup now and then, or move your log to another device with Import.</p>
+  <div class="fld"><button class="btn p" data-act="exp">Export file</button><button class="btn" data-act="copy">Copy as text</button><label class="btn" style="display:inline-flex;align-items:center">Import file<input type="file" accept=".json,application/json" data-act="imp" hidden></label></div><p class="note" id="impMsg"></p></div>
+ </div>`;
+}
+function chart(svg,{p,u,ref}){
+ const w=svg.clientWidth||600,h=220,L=44,Rr=14,T=14,B=28;
+ if(!p.length){svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle">No entries yet</text>`;return}
+ const vs=p.map(x=>x.v).concat(ref!=null?[ref]:[]);let lo=Math.min(...vs),hi=Math.max(...vs);const pad=Math.max(.5,(hi-lo)*.15);lo-=pad;hi+=pad;
+ const t0=pd(p[0].d).getTime(),t1=pd(p[p.length-1].d).getTime();
+ const X=d=>p.length<2?(L+w-Rr)/2:L+(pd(d).getTime()-t0)/(t1-t0||1)*(w-L-Rr),Y=v=>T+(hi-v)/(hi-lo)*(h-T-B);
+ let g='';for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;g+=`<line class="gd" x1="${L}" x2="${w-Rr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`}
+ if(ref!=null)g+=`<line class="ref" x1="${L}" x2="${w-Rr}" y1="${Y(ref)}" y2="${Y(ref)}"/>`;
+ const f=o=>esc(fmt(o,{day:'numeric',month:'short'}));
+ g+=`<text x="${L}" y="${h-6}">${f(p[0].d)}</text>`+(p.length>1?`<text x="${w-Rr}" y="${h-6}" text-anchor="end">${f(p[p.length-1].d)}</text>`:'');
+ g+=`<path class="ln" d="${p.map((x,i)=>(i?'L':'M')+X(x.d).toFixed(1)+' '+Y(x.v).toFixed(1)).join('')}"/>`+p.map(x=>`<circle r="4" cx="${X(x.d)}" cy="${Y(x.v)}"><title>${f(x.d)}: ${x.v} ${u}</title></circle>`).join('');
+ svg.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>drawCharts());
+function drawCharts(){for(const id in CH){const s=document.getElementById(id);if(s){chart(s,CH[id]);ro.observe(s)}}}
+function exportLog(){
+ try{const b=new Blob([JSON.stringify(real(),null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`fitness-log-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove();$('#impMsg').textContent='Export started. If nothing downloads here, use Copy as text.'}catch(e){$('#impMsg').textContent='Download blocked here — use Copy as text.'}
+}
+function importFile(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ f.text().then(t=>{const o=JSON.parse(t);let n=0;for(const[k,v]of Object.entries(o||{})){if(v&&typeof v==='object'&&/^\d{4}-\d\d-\d\d$/.test(k)&&PLAN[v.type]){docs[k]={...v,date:k};delete docs[k]._s;save(k);n++}}render();const m=$('#impMsg');if(m)m.textContent=`Imported ${n} days.`}).catch(()=>{const m=$('#impMsg');if(m)m.textContent='That file could not be read as a fitness log.'});
 }
 function guide(){
  const L=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
@@ -215,6 +263,7 @@ function render(){
  header();
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
  $('#view').innerHTML=tab==='today'?today():tab==='history'?history():guide();
+ if(tab==='history')drawCharts();
  setStatus();
 }
 function route(){const h=location.hash.slice(1);tab=['history','guide'].includes(h)?h:'today';render()}
@@ -223,9 +272,11 @@ function route(){const h=location.hash.slice(1);tab=['history','guide'].includes
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
  if(t.dataset.tab){location.hash=t.dataset.tab==='today'?'':t.dataset.tab;if(t.dataset.tab==='today')route();return}
- const a=t.dataset.act;if(['kg','bw','note'].includes(a))return;
+ const a=t.dataset.act;if(['kg','bw','note','waist','pickex','imp'].includes(a))return;
  if(a==='day'){date=addD(date,+t.dataset.n);render();return}
  if(a==='today'){date=TODAY;render();return}
+ if(a==='exp'){exportLog();return}
+ if(a==='copy'){navigator.clipboard?.writeText(JSON.stringify(real(),null,1)).then(()=>{t.textContent='Copied'},()=>{t.textContent='Copy failed'});return}
  if(a==='go'){date=t.dataset.d;location.hash='';route();scrollTo(0,0);return}
  const d=edit(date);
  if(a==='type')d.type=t.dataset.k;
@@ -236,10 +287,13 @@ document.addEventListener('click',e=>{
  save(date);const y=scrollY;render();scrollTo(0,y);
 });
 document.addEventListener('change',e=>{
- const t=e.target,a=t.dataset?.act;if(!['kg','bw','note'].includes(a))return;
+ const t=e.target,a=t.dataset?.act;if(a==='pickex'){selEx=t.value;render();return}
+ if(a==='imp'){importFile(t);return}
+ if(!['kg','bw','note','waist'].includes(a))return;
  const d=edit(date);
  if(a==='kg'){d.kg=d.kg||{};d.kg[t.dataset.k]=t.value.trim()}
  if(a==='bw')d.bw=t.value.trim();
+ if(a==='waist')d.waist=t.value.trim();
  if(a==='note')d.note=t.value;
  save(date);header();
 });
